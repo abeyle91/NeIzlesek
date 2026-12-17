@@ -54,3 +54,22 @@ export function matchPlatformSlugs(providerNames: string[]): string[] {
 export function getPlatformById(id: string): StreamingPlatform | undefined {
   return PLATFORMS.find((p) => p.id === id);
 }
+
+export const LANGUAGE_OPTIONS = [
+  { code: "tr", name: "Türkçe" },
+  { code: "en", name: "İngilizce" },
+  { code: "fr", name: "Fransızca" },
+  { code: "de", name: "Almanca" },
+  { code: "it", name: "İtalyanca" },
+  { code: "es", name: "İspanyolca" },
+  { code: "fa", name: "Farsça" }
+];
+
+export const DECADE_OPTIONS = [
+  { id: "2020s", label: "2020'ler", min: 2020, max: 2029 },
+  { id: "2010s", label: "2010'lar", min: 2010, max: 2019 },
+  { id: "2000s", label: "2000'ler", min: 2000, max: 2009 },
+  { id: "1990s", label: "1990'lar", min: 1990, max: 1999 },
+  { id: "1980s", label: "1980'ler", min: 1980, max: 1989 },
+  { id: "older", label: "1979 öncesi", min: 1900, max: 1979 }
+];
