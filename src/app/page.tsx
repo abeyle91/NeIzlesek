@@ -243,7 +243,7 @@ export default function HomePage() {
       },
       watchedMovies: s.watchedMovies.some((m) => m.id === movie.id) ? s.watchedMovies : [movie, ...s.watchedMovies]
     }));
-    setModalMovie(null);
+    setModalMovie(null); setModalDetail(null);
     showToast(`"${movie.title}" için ${draftScore.toFixed(1)}/10 kaydedildi`);
   };
 
@@ -253,7 +253,7 @@ export default function HomePage() {
       delete next[movieId];
       return { ...s, reviews: next };
     });
-    setModalMovie(null);
+    setModalMovie(null); setModalDetail(null);
     showToast(`"${title}" yorumun silindi`);
   };
 
@@ -832,13 +832,13 @@ export default function HomePage() {
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
           onClick={(e) => {
-            if (e.target === e.currentTarget) setModalMovie(null);
+            if (e.target === e.currentTarget) setModalMovie(null); setModalDetail(null);
           }}
         >
           <div className="relative w-full max-w-xl max-h-[90vh] overflow-y-auto bg-white dark:bg-surface border border-slate-200 dark:border-borderSubtle rounded-2xl shadow-2xl">
             <button
               type="button"
-              onClick={() => setModalMovie(null)}
+              onClick={() => { setModalMovie(null); setModalDetail(null); }}
               className="absolute top-3.5 right-3.5 z-10 w-9 h-9 rounded-full bg-black/60 text-white flex items-center justify-center border border-white/20"
             >
               <X className="w-4 h-4" />
@@ -967,7 +967,7 @@ export default function HomePage() {
                   type="button"
                   onClick={() => {
                     markWatched(activeMovie);
-                    setModalMovie(null);
+                    setModalMovie(null); setModalDetail(null);
                   }}
                   className="sm:col-span-2 flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-700 dark:text-emerald-300 text-sm font-semibold"
                 >
