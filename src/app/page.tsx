@@ -22,7 +22,7 @@ import {
   X,
   Youtube
 } from "lucide-react";
-import { GENRES, getPlatformById, PLATFORMS, RUNTIME_OPTIONS } from "@/lib/platforms";
+import { DECADE_OPTIONS, GENRES, getPlatformById, LANGUAGE_OPTIONS, PLATFORMS, RUNTIME_OPTIONS } from "@/lib/platforms";
 import type { MovieCardData, MovieDetailData, SearchMovieItem, UserReview } from "@/lib/types";
 import { StarRating } from "@/components/StarRating";
 
@@ -32,6 +32,8 @@ interface SavedState {
   selectedPlatforms: string[];
   selectedRefs: SearchMovieItem[];
   selectedGenres: number[];
+  selectedLanguages: string[];
+  selectedDecades: string[];
   minImdb: number;
   minRt: number;
   maxRuntime: number;
@@ -46,6 +48,8 @@ const DEFAULT_STATE: SavedState = {
   selectedPlatforms: ["netflix", "prime", "max", "mubi"],
   selectedRefs: [],
   selectedGenres: [],
+  selectedLanguages: [],
+  selectedDecades: [],
   minImdb: 6.5,
   minRt: 60,
   maxRuntime: 999,
@@ -122,6 +126,8 @@ export default function HomePage() {
           refIds: state.selectedRefs.map((r) => r.id),
           platforms: state.selectedPlatforms,
           genres: state.selectedGenres,
+          languages: state.selectedLanguages,
+          decades: state.selectedDecades,
           minImdb: state.minImdb,
           minRt: state.minRt,
           maxRuntime: state.maxRuntime,
@@ -143,6 +149,8 @@ export default function HomePage() {
     state.selectedRefs,
     state.selectedPlatforms,
     state.selectedGenres,
+    state.selectedLanguages,
+    state.selectedDecades,
     state.minImdb,
     state.minRt,
     state.maxRuntime,
@@ -190,6 +198,20 @@ export default function HomePage() {
     document.addEventListener("mousedown", onDocClick);
     return () => document.removeEventListener("mousedown", onDocClick);
   }, []);
+
+  const closeModal = useCallback(() => {
+    closeModal();
+    setModalDetail(null);
+    setModalLoading(false);
+  }, []);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closeModal();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [closeModal]);
 
   const openMovieModal = async (movie: MovieCardData) => {
     setModalMovie(movie);
@@ -243,7 +265,7 @@ export default function HomePage() {
       },
       watchedMovies: s.watchedMovies.some((m) => m.id === movie.id) ? s.watchedMovies : [movie, ...s.watchedMovies]
     }));
-    setModalMovie(null); setModalDetail(null);
+    closeModal();
     showToast(`"${movie.title}" için ${draftScore.toFixed(1)}/10 kaydedildi`);
   };
 
@@ -253,7 +275,7 @@ export default function HomePage() {
       delete next[movieId];
       return { ...s, reviews: next };
     });
-    setModalMovie(null); setModalDetail(null);
+    closeModal();
     showToast(`"${title}" yorumun silindi`);
   };
 
@@ -272,6 +294,24 @@ export default function HomePage() {
       selectedGenres: s.selectedGenres.includes(id)
         ? s.selectedGenres.filter((x) => x !== id)
         : [...s.selectedGenres, id]
+    }));
+  };
+
+  const toggleLanguage = (code: string) => {
+    setState((s) => ({
+      ...s,
+      selectedLanguages: s.selectedLanguages.includes(code)
+        ? s.selectedLanguages.filter((x) => x !== code)
+        : [...s.selectedLanguages, code]
+    }));
+  };
+
+  const toggleDecade = (id: string) => {
+    setState((s) => ({
+      ...s,
+      selectedDecades: s.selectedDecades.includes(id)
+        ? s.selectedDecades.filter((x) => x !== id)
+        : [...s.selectedDecades, id]
     }));
   };
 
@@ -708,6 +748,72 @@ export default function HomePage() {
                     </div>
 
                     <div>
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-xs font-medium">Dil</span>
+                        <button
+                          type="button"
+                          onClick={() => setState((s) => ({ ...s, selectedLanguages: [] }))}
+                          className={`text-[11px] font-medium ${state.selectedLanguages.length === 0 ? "text-amber-500" : "text-slate-500 hover:text-amber-500"}`}
+                        >
+                          Tüm diller
+                        </button>
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {LANGUAGE_OPTIONS.map((lang) => {
+                          const active = state.selectedLanguages.includes(lang.code);
+                          return (
+                            <button
+                              key={lang.code}
+                              type="button"
+                              onClick={() => toggleLanguage(lang.code)}
+                              className={`px-2.5 py-1 rounded-lg text-xs font-medium border ${
+                                active
+                                  ? "bg-amber-500/20 border-amber-400 text-amber-700 dark:text-amber-300"
+                                  : "bg-slate-50 dark:bg-bg border-slate-200 dark:border-borderSubtle text-slate-600 dark:text-slate-400"
+                              }`}
+                            >
+                              {lang.name}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div>
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-xs font-medium">Yıl (On Yıl)</span>
+                        {state.selectedDecades.length > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => setState((s) => ({ ...s, selectedDecades: [] }))}
+                            className="text-[11px] text-slate-500 hover:text-amber-500"
+                          >
+                            Tüm yıllar
+                          </button>
+                        )}
+                      </div>
+                      <div className="grid grid-cols-3 gap-1.5">
+                        {DECADE_OPTIONS.map((d) => {
+                          const active = state.selectedDecades.includes(d.id);
+                          return (
+                            <button
+                              key={d.id}
+                              type="button"
+                              onClick={() => toggleDecade(d.id)}
+                              className={`py-1.5 px-1 rounded-lg text-[11px] font-medium border ${
+                                active
+                                  ? "bg-amber-500/20 border-amber-400 text-amber-700 dark:text-amber-300"
+                                  : "bg-slate-50 dark:bg-bg border-slate-200 dark:border-borderSubtle text-slate-600 dark:text-slate-400"
+                              }`}
+                            >
+                              {d.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div>
                       <div className="text-xs font-medium mb-2">Maksimum Süre</div>
                       <div className="grid grid-cols-4 gap-1.5">
                         {RUNTIME_OPTIONS.map((opt) => (
@@ -832,13 +938,13 @@ export default function HomePage() {
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
           onClick={(e) => {
-            if (e.target === e.currentTarget) setModalMovie(null); setModalDetail(null);
+            if (e.target === e.currentTarget) closeModal();
           }}
         >
           <div className="relative w-full max-w-xl max-h-[90vh] overflow-y-auto bg-white dark:bg-surface border border-slate-200 dark:border-borderSubtle rounded-2xl shadow-2xl">
             <button
               type="button"
-              onClick={() => { setModalMovie(null); setModalDetail(null); }}
+              onClick={() => closeModal()}
               className="absolute top-3.5 right-3.5 z-10 w-9 h-9 rounded-full bg-black/60 text-white flex items-center justify-center border border-white/20"
             >
               <X className="w-4 h-4" />
@@ -967,7 +1073,7 @@ export default function HomePage() {
                   type="button"
                   onClick={() => {
                     markWatched(activeMovie);
-                    setModalMovie(null); setModalDetail(null);
+                    closeModal();
                   }}
                   className="sm:col-span-2 flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-700 dark:text-emerald-300 text-sm font-semibold"
                 >
